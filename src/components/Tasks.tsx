@@ -12,6 +12,8 @@ interface ITasks {
 export default function Tasks() {
   const [newTask, setNewTask] = useState("");
   const [tasks, setTasks] = useState(Array<ITasks>);
+  const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
 
   const localTasks = JSON.parse(localStorage.getItem("tasks")!);
   if (!localTasks) localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -64,6 +66,34 @@ export default function Tasks() {
     });
 
     setTasks(newTasks);
+  }
+
+  function handleStartEditing(task: ITasks) {
+    setEditingTaskId(task.id);
+    setEditingTitle(task.title);
+  }
+
+  function handleSaveEditing() {
+    const title = editingTitle.trim();
+
+    // Um título vazio descarta a edição e mantém o título original
+    if (title !== "") {
+      setTasks(
+        tasks.map((task) =>
+          task.id === editingTaskId ? { ...task, title } : task
+        )
+      );
+    }
+
+    setEditingTaskId(null);
+  }
+
+  function handleEditingKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
+
+    // Enter salva através do onBlur; Esc cancela
+    if (event.key === "Enter") event.currentTarget.blur();
+    if (event.key === "Escape") setEditingTaskId(null);
   }
 
   useEffect(() => {
@@ -138,6 +168,8 @@ export default function Tasks() {
                       key={task.id}
                       draggableId={task.id.toString()}
                       index={index}
+                      // O drag bloqueia a perda de foco, que é o que salva a edição
+                      isDragDisabled={editingTaskId !== null}
                     >
                       {(provided) => (
                         <div
@@ -148,17 +180,50 @@ export default function Tasks() {
                           {...provided.dragHandleProps}
                         >
                           <div className={styles.task}>
-                            <label htmlFor={task.id.toString()}>
+                            <label
+                              className={styles.check}
+                              htmlFor={task.id.toString()}
+                            >
                               <input
                                 id={task.id.toString()}
                                 type="checkbox"
+                                aria-label={`Concluir tarefa: ${task.title}`}
                                 defaultChecked={task.completed}
                                 onChange={handleCheckTask}
                               />
-                              <span className={styles.taskTitle}>
+                            </label>
+                            {editingTaskId === task.id ? (
+                              <input
+                                className={styles.editInput}
+                                type="text"
+                                aria-label="Editar tarefa"
+                                autoFocus
+                                value={editingTitle}
+                                onChange={(event) =>
+                                  setEditingTitle(event.target.value)
+                                }
+                                onBlur={handleSaveEditing}
+                                onKeyDown={handleEditingKeyDown}
+                              />
+                            ) : (
+                              // span em vez de button: a lib não inicia o drag a partir de botões
+                              <span
+                                className={`${styles.taskTitle} ${
+                                  task.completed ? styles.taskCompleted : ""
+                                }`}
+                                role="button"
+                                tabIndex={0}
+                                title="Clique para editar"
+                                onClick={() => handleStartEditing(task)}
+                                onKeyDown={(event) => {
+                                  if (event.key !== "Enter") return;
+                                  event.preventDefault();
+                                  handleStartEditing(task);
+                                }}
+                              >
                                 {task.title}
                               </span>
-                            </label>
+                            )}
                           </div>
                           <button
                             type="button"

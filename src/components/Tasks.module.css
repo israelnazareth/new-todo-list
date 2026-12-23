@@ -118,15 +118,16 @@
 .task {
   display: flex;
   align-items: center;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
 }
 
-.task label {
+.check {
   display: flex;
-  padding: 1rem;
-  width: 100%;
+  align-self: stretch;
+  align-items: center;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
   cursor: pointer;
-  gap: 1rem;
 }
 
 .trash {
@@ -145,10 +146,29 @@
   background-color: var(--gray-400);
 }
 
-.taskTitle {
-  max-width: 92%;
+.taskTitle, .editInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 4px;
   font-size: 0.875rem;
+  line-height: 1.25rem;
   color: var(--gray-100);
+}
+
+.taskTitle {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.taskCompleted {
+  text-decoration: line-through;
+  color: var(--gray-300);
+}
+
+.editInput {
+  background-color: var(--gray-600);
 }
 
 .task input[type="checkbox"] {
@@ -156,20 +176,20 @@
   appearance: none;
 
   color: var(--blue);
-  min-width: 1.15em;
-  min-height: 1.15em;
+  flex-shrink: 0;
+  width: 1.625rem;
+  height: 1.625rem;
   border: 2px solid currentColor;
-  border-radius: 1rem;
+  border-radius: 50%;
 
   display: grid;
-  align-self: center;
   place-content: center;
 }
 
 .task input[type="checkbox"]::before {
   content: "";
-  width: 0.65em;
-  height: 0.65em;
+  width: 0.875rem;
+  height: 0.875rem;
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   transform: scale(0);
   transform-origin: center;
@@ -184,11 +204,6 @@
 .task input[type="checkbox"]:checked {
   background-color: var(--purple);
   border: 2px solid var(--purple);
-}
-
-.task input[type="checkbox"]:checked + .taskTitle {
-  text-decoration: line-through;
-  color: var(--gray-300);
 }
 
 .task input[type="checkbox"]:focus {
