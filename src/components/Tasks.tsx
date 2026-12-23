@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ClipboardText, PlusCircle, Trash } from 'phosphor-react';
+import { CheckCircle, ClipboardText, PlusCircle, Trash } from 'phosphor-react';
+import { SwipeToDelete } from './SwipeToDelete';
 import styles from './Tasks.module.css';
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
@@ -61,11 +62,21 @@ export default function Tasks() {
   }
 
   function handleDeleteTask(taskId: number) {
-    const newTasks = tasks.filter((task) => {
-      return task.id !== Number(taskId);
-    });
+    setTasks((current) => current.filter((task) => task.id !== taskId));
+  }
 
-    setTasks(newTasks);
+  function handleToggleAllTasks() {
+    const completed = !areAllCompleted;
+
+    setTasks(tasks.map((task) => ({ ...task, completed })));
+  }
+
+  function handleDeleteAllTasks() {
+    const confirmed = window.confirm(
+      "Apagar todas as tarefas? Essa ação não pode ser desfeita."
+    );
+
+    if (confirmed) setTasks([]);
   }
 
   function handleStartEditing(task: ITasks) {
@@ -106,6 +117,7 @@ export default function Tasks() {
   }, [tasks]);
 
   const isTaskEmpty = newTask.trim() === "";
+  const areAllCompleted = tasks.every((task) => task.completed);
 
   const onDragEnd = (result: any) => {
     if (!result.destination) return;
@@ -154,6 +166,26 @@ export default function Tasks() {
             </span>
           </span>
         </div>
+        {tasks.length > 0 && (
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.completeAll}
+              onClick={handleToggleAllTasks}
+            >
+              <CheckCircle size={16} />
+              {areAllCompleted ? "Desmarcar todas" : "Concluir todas"}
+            </button>
+            <button
+              type="button"
+              className={styles.deleteAll}
+              onClick={handleDeleteAllTasks}
+            >
+              <Trash size={16} />
+              Apagar todas
+            </button>
+          </div>
+        )}
         <DragDropContext onDragEnd={onDragEnd}>
           <Droppable droppableId="tasks" type="list" direction="vertical">
             {(provided) => (
@@ -171,7 +203,7 @@ export default function Tasks() {
                       // O drag bloqueia a perda de foco, que é o que salva a edição
                       isDragDisabled={editingTaskId !== null}
                     >
-                      {(provided) => (
+                      {(provided, snapshot) => (
                         <div
                           key={task.id}
                           className={styles.taskContent}
@@ -179,59 +211,66 @@ export default function Tasks() {
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
                         >
-                          <div className={styles.task}>
-                            <label
-                              className={styles.check}
-                              htmlFor={task.id.toString()}
-                            >
-                              <input
-                                id={task.id.toString()}
-                                type="checkbox"
-                                aria-label={`Concluir tarefa: ${task.title}`}
-                                defaultChecked={task.completed}
-                                onChange={handleCheckTask}
-                              />
-                            </label>
-                            {editingTaskId === task.id ? (
-                              <input
-                                className={styles.editInput}
-                                type="text"
-                                aria-label="Editar tarefa"
-                                autoFocus
-                                value={editingTitle}
-                                onChange={(event) =>
-                                  setEditingTitle(event.target.value)
-                                }
-                                onBlur={handleSaveEditing}
-                                onKeyDown={handleEditingKeyDown}
-                              />
-                            ) : (
-                              // span em vez de button: a lib não inicia o drag a partir de botões
-                              <span
-                                className={`${styles.taskTitle} ${
-                                  task.completed ? styles.taskCompleted : ""
-                                }`}
-                                role="button"
-                                tabIndex={0}
-                                title="Clique para editar"
-                                onClick={() => handleStartEditing(task)}
-                                onKeyDown={(event) => {
-                                  if (event.key !== "Enter") return;
-                                  event.preventDefault();
-                                  handleStartEditing(task);
-                                }}
-                              >
-                                {task.title}
-                              </span>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            className={styles.trash}
-                            onClick={() => handleDeleteTask(task.id)}
+                          <SwipeToDelete
+                            disabled={
+                              snapshot.isDragging || editingTaskId === task.id
+                            }
+                            onDelete={() => handleDeleteTask(task.id)}
                           >
-                            <Trash id={task.id.toString()} size={20} />
-                          </button>
+                            <div className={styles.task}>
+                              <label
+                                className={styles.check}
+                                htmlFor={task.id.toString()}
+                              >
+                                <input
+                                  id={task.id.toString()}
+                                  type="checkbox"
+                                  aria-label={`Concluir tarefa: ${task.title}`}
+                                  checked={task.completed}
+                                  onChange={handleCheckTask}
+                                />
+                              </label>
+                              {editingTaskId === task.id ? (
+                                <input
+                                  className={styles.editInput}
+                                  type="text"
+                                  aria-label="Editar tarefa"
+                                  autoFocus
+                                  value={editingTitle}
+                                  onChange={(event) =>
+                                    setEditingTitle(event.target.value)
+                                  }
+                                  onBlur={handleSaveEditing}
+                                  onKeyDown={handleEditingKeyDown}
+                                />
+                              ) : (
+                                // span em vez de button: a lib não inicia o drag a partir de botões
+                                <span
+                                  className={`${styles.taskTitle} ${
+                                    task.completed ? styles.taskCompleted : ""
+                                  }`}
+                                  role="button"
+                                  tabIndex={0}
+                                  title="Clique para editar"
+                                  onClick={() => handleStartEditing(task)}
+                                  onKeyDown={(event) => {
+                                    if (event.key !== "Enter") return;
+                                    event.preventDefault();
+                                    handleStartEditing(task);
+                                  }}
+                                >
+                                  {task.title}
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              className={styles.trash}
+                              onClick={() => handleDeleteTask(task.id)}
+                            >
+                              <Trash id={task.id.toString()} size={20} />
+                            </button>
+                          </SwipeToDelete>
                         </div>
                       )}
                     </Draggable>

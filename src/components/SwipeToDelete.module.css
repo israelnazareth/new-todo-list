@@ -1,0 +1,36 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  /* O navegador cuida só da rolagem vertical; o gesto horizontal é nosso */
+  touch-action: pan-y;
+}
+
+.revealed {
+  background-color: var(--danger);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  border-radius: 0.5rem;
+  background-color: var(--gray-500);
+}
+
+.icon {
+  position: absolute;
+  top: calc(50% - 12px);
+  color: var(--white);
+}
+
+.iconLeft {
+  left: 1rem;
+}
+
+.iconRight {
+  right: 1rem;
+}

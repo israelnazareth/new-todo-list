@@ -90,6 +90,36 @@
   font-size: 0.75rem;
 }
 
+.actions {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.completeAll, .deleteAll {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--gray-300);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.completeAll:hover {
+  color: var(--purple);
+  background-color: var(--gray-400);
+}
+
+.deleteAll:hover {
+  color: var(--danger);
+  background-color: var(--gray-400);
+}
+
 .taskList {
   display: flex;
   flex-direction: column;
